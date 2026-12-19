@@ -1,12 +1,12 @@
 #!/bin/bash
 #
-# Collect-LinuxMemoryDump v1.0.0
+# Collect-LinuxMemoryDump v1.0.1
 #
 # @author:    Martin Willing
-# @copyright: 2026 Martin Willing. All rights reserved. Licensed under the MIT license.
+# @copyright: Copyright (c) 2026 Martin Willing. All rights reserved. Licensed under the MIT license.
 # @contact:   Any feedback or suggestions are always welcome and much appreciated - mwilling@lethal-forensics.com
 # @url:       https://lethal-forensics.com/
-# @date:      2026-10-07
+# @date:      2026-12-19
 #
 #
 # ██╗     ███████╗████████╗██╗  ██╗ █████╗ ██╗      ███████╗ ██████╗ ██████╗ ███████╗███╗   ██╗███████╗██╗ ██████╗███████╗
@@ -43,13 +43,18 @@
 #
 # Collect Linux Memory Acquisition w/ MAGNET DumpIt for Linux (Linux ELF Core image)
 #
+# Example 4:
+# sudo bash ./Collect-LinuxMemoryDump.sh  --avml --output-path /mnt/usb
+#
+# Collect Linux Memory Acquisition w/ AVML and save the output to a custom directory
+#
 #
 # Dependencies:
 #
-# 7-Zip v26.03 (2026-09-03)
+# 7-Zip v26.06 (2026-11-06)
 # https://www.7-zip.org/download.html
 #
-# AVML v0.20.0 (2026-07-09)
+# AVML v0.21.0 (2026-10-09)
 # https://github.com/microsoft/avml/
 #
 # LiME v1.12.0 (2026-03-31)
@@ -63,15 +68,18 @@
 
 # Hash Values
 
-# 7zz (x86-64)             MD5: FA74FE0E4256805D2A18A756E3BAA9A5   SHA1: 1E6FCE082A1DC28B06843E391D6EF2F5D295ADF3   SHA256: 3D52C92DEB7E9F1BD059692EEFC33F86A144CDC548ACC4B6F4C809A4DD7BC369
-# 7zz (arm64)              MD5: A77CC8920434EF4BC0C70DEA5E50A1AA   SHA1: EE2A8FFF67AE07810542491B12DD5AED58D79364   SHA256: 9A26E7D54BFDAE8A8F1750CDB70697547B738C2334AA89F3D3F2C8645C8443FE
-# avml                     MD5: 70A9CEF21DB1B4DD41683E73CAB43DA7   SHA1: FCC0E3F6960969E0BE8C7BF876DF34BA8340F3CD   SHA256: A67010B08AF2EDF5A04D2F051A133E0D8E30853C308F055B8335E759609D6DC9
-# avml-aarch64             MD5: 9519844E28D04BBED38DE28696FE09D4   SHA1: 11E7B4FFA712B5DC3DA5D3F921B1402994E112BE   SHA256: D3FA9285E94AD4268CB7ED20A62D8BD7B1AC4561E191B8A82654864B4541B3AD 
-# avml-armv6b              MD5: 179D78BA514F9445B4B6294E2F46D825   SHA1: B5D964D3B2D7C5434F8C928AF583BD98A755ADA3   SHA256: 8C05B89D5FF6393E6673C9999AF96BD2091A67E6D31EE79062DE51E3DA54FC23
+# 7zz (x86-64)             MD5: 017F36CFBB6052F819C9A47A2E0CA7ED   SHA1: F0571CC444DF2168EAD57B3A30484E2C7EAC8648   SHA256: F94066E93F9A807547A3BFF1021B3EC79D5EA4F57DFEAD018E9698182AD283B5
+# 7zz (arm64)              MD5: 5D4044F3A11A73DF20D6A4A8B1A1C70E   SHA1: 30457DF67A1C24410445808D610CD475C4935077   SHA256: 798BF71D3E2C33AE098C32965B9868E1B4AE8BFAEEBA9BED06D9EABCEFFCD1A4
+# avml                     MD5: 9B4CD09A76D99B9C5CF8A2174D82AD5B   SHA1: 81E401F576EB0FB34B8315A6E2E0B9D62DAB9722   SHA256: E75597DCDCAAA8475FDC61643EFFB050F72AAA9CFF677C7271386A9781BF4460
+# avml-aarch64             MD5: 3663D55B35B7FFCD8EF909D1053271C1   SHA1: 2061918B6A7111B44C860EA37A4401F82C7CC7EE   SHA256: D97FD8BF043C8A14AD2BFE18EF6352AC9D3277A962F252D11FA34F4D40BACBFE
+# avml-armv6b              MD5: 9BC73CAC23072644A333C11BE1959905   SHA1: 60DA02DC92D5AD3D0D1B43DC72E58B8049D217D4   SHA256: E317683599197C225D9245266F66894693D1479606B67F41C228C13215C20325
 # dumpitforlinux-x86_64    MD5: CBEF07F64A6B78DEAC26A96A3F90B948   SHA1: 76F20CB77CF798394BC34EA1B1FCC657F829D22C   SHA256: EEF3F1289784DC37F3ED268263A51C11A33EEC9B7158063215D0BABC44F9D3C5
 # dumpitforlinux-aarch64   MD5: 3BDCC9ADF4D3143350BEE0E7DB0F4107   SHA1: E23D2EE609975C5C92F693DF1D5947233DC7E155   SHA256: 1A3795D5D9A84B43DC08031D061896DBA88D23BC5E8ECDF3070A743E0269BAB2
 
 #############################################################################################################################################################################################
+
+# Number Format (decimal point on all systems)
+export LC_NUMERIC=C
 
 # Declarations
 SCRIPT_DIR=$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )
@@ -92,7 +100,7 @@ START_TIME=$SECONDS
 
 #############################################################################################################################################################################################
 
-VERSION="v1.0.0"
+VERSION="v1.0.1"
 SCRIPT_NAME="$(basename "$0")"
 
 Header()
@@ -179,17 +187,19 @@ ARCH="$(uname -m)"
 case "$ARCH" in
   x86_64|amd64)
     AVML="$SCRIPT_DIR/Tools/AVML/avml"
-    AVML_SHA256="A67010B08AF2EDF5A04D2F051A133E0D8E30853C308F055B8335E759609D6DC9"
+    AVML_SHA256="E75597DCDCAAA8475FDC61643EFFB050F72AAA9CFF677C7271386A9781BF4460"
     SEVENZIP="$SCRIPT_DIR/Tools/7-Zip/x86-64/7zz"
+    SEVENZIP_SHA256="F94066E93F9A807547A3BFF1021B3EC79D5EA4F57DFEAD018E9698182AD283B5"
     ;;
   aarch64|arm64)
     AVML="$SCRIPT_DIR/Tools/AVML/avml-aarch64"
-    AVML_SHA256="D3FA9285E94AD4268CB7ED20A62D8BD7B1AC4561E191B8A82654864B4541B3AD"
+    AVML_SHA256="D97FD8BF043C8A14AD2BFE18EF6352AC9D3277A962F252D11FA34F4D40BACBFE"
     SEVENZIP="$SCRIPT_DIR/Tools/7-Zip/arm64/7zz"
+    SEVENZIP_SHA256="798BF71D3E2C33AE098C32965B9868E1B4AE8BFAEEBA9BED06D9EABCEFFCD1A4"
     ;;
   armv*b|armeb)
     AVML="$SCRIPT_DIR/Tools/AVML/avml-armv6b"
-    AVML_SHA256="8C05B89D5FF6393E6673C9999AF96BD2091A67E6D31EE79062DE51E3DA54FC23"
+    AVML_SHA256="E317683599197C225D9245266F66894693D1479606B67F41C228C13215C20325"
     ;;
   *)
     echo "[Error] Unsupported Processor Architecture: $ARCH" >&2
@@ -228,7 +238,26 @@ fi
 
 # Check if the binary can be executed (AVML)
 if [ ! -x "$AVML" ]; then
-  chmod +x "$AVML" 2>/dev/null || { echo "[Error] $AVML is not executable." >&2; exit 1; }
+  chmod +x "$AVML" 2>/dev/null
+  [ -x "$AVML" ] || { echo "[Error] $AVML is not executable." >&2; exit 1; }
+fi
+
+# Verify File Integrity (7-Zip)
+if [ -f "$SEVENZIP" ]; then
+  HASH=$(sha256sum "$SEVENZIP" | awk '{print toupper($1)}')
+  if [ "$HASH" = "$SEVENZIP_SHA256" ]; then
+    echo "[Info]  File Integrity (7-Zip): OK"
+  else
+    echo "${RED}[ALERT] File Integrity (7-Zip): FAILURE${RESET}" 1>&2
+    echo "" 1>&2
+    exit 1
+  fi
+fi
+
+# Check if the binary can be executed (7-Zip)
+if [ -f "$SEVENZIP" ] && [ ! -x "$SEVENZIP" ]; then
+  chmod +x "$SEVENZIP" 2>/dev/null
+  [ -x "$SEVENZIP" ] || { echo "[Error] $SEVENZIP is not executable." >&2; exit 1; }
 fi
 
 # Safety Guardrail (restrict volatile memory dumps to 256 GB or less)
@@ -411,7 +440,7 @@ mkdir -p "$MAPPING_DIR"
 
 # Collecting System.map (Static Symbol File)
 if [ -r "/boot/System.map-$KVER" ]; then
-	cp -p "/boot/System.map-$KVER" "$MAPPING_DIR/"
+	cp --preserve=timestamps "/boot/System.map-$KVER" "$MAPPING_DIR/"
 else
 	echo "[Warning] /boot/System.map-$KVER NOT found." 1>&2
 fi
@@ -441,8 +470,8 @@ cat /proc/version > "$MAPPING_DIR/version.txt"
 uname -a > "$MAPPING_DIR/uname.txt"
 
 # Kernel Config & Distribution
-[ -r "/boot/config-$KVER" ] && cp -p "/boot/config-$KVER" "$MAPPING_DIR/"
-[ -r /etc/os-release ] && cp -p /etc/os-release "$MAPPING_DIR/os-release.txt"
+[ -r "/boot/config-$KVER" ] && cp --preserve=timestamps "/boot/config-$KVER" "$MAPPING_DIR/"
+[ -r /etc/os-release ] && cp --preserve=timestamps /etc/os-release "$MAPPING_DIR/os-release.txt"
 
 # Collecting Kernel Image (compressed, extract offline w/ extract-vmlinux)
 # https://github.com/torvalds/linux/blob/master/scripts/extract-vmlinux
@@ -451,15 +480,15 @@ KERNEL_DIR="$OUTPUT_DIR/Memory/Kernel-Image"
 echo "[Info]  Collecting Kernel Image ..."
 mkdir -p "$KERNEL_DIR"
 if [ -r "/boot/vmlinuz-$KVER" ]; then
-  cp -p "/boot/vmlinuz-$KVER" "$KERNEL_DIR/"
+  cp --preserve=timestamps "/boot/vmlinuz-$KVER" "$KERNEL_DIR/"
 else
   # Fallback: Boot image from kernel command line (set by GRUB)
   BOOT_IMAGE=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^BOOT_IMAGE=//p')
   BOOT_IMAGE="${BOOT_IMAGE#\(*\)}" # strip GRUB device prefix, e.g. (hd0,gpt2)
   if [ -n "$BOOT_IMAGE" ] && [ -r "$BOOT_IMAGE" ]; then
-    cp -p "$BOOT_IMAGE" "$KERNEL_DIR/"
+    cp --preserve=timestamps "$BOOT_IMAGE" "$KERNEL_DIR/"
   elif [ -n "$BOOT_IMAGE" ] && [ -r "/boot$BOOT_IMAGE" ]; then
-    cp -p "/boot$BOOT_IMAGE" "$KERNEL_DIR/"
+    cp --preserve=timestamps "/boot$BOOT_IMAGE" "$KERNEL_DIR/"
   else
     echo "[Error] Kernel image NOT found." 1>&2
   fi
@@ -475,7 +504,7 @@ fi
 # Debug Kernel (vmlinux w/ DWARF) - only if debug symbols are installed
 for DBG in "/usr/lib/debug/boot/vmlinux-$KVER" "/usr/lib/debug/lib/modules/$KVER/vmlinux"; do
   if [ -r "$DBG" ]; then
-    cp -p "$DBG" "$KERNEL_DIR/vmlinux-$KVER-dbg"
+    cp --preserve=timestamps "$DBG" "$KERNEL_DIR/vmlinux-$KVER-dbg"
     echo "[Info]  Debug Kernel found: $DBG"
     break
   fi
@@ -564,9 +593,11 @@ ARCH="$(uname -m)"
 case "$ARCH" in
   x86_64|amd64)
     SEVENZIP="$SCRIPT_DIR/Tools/7-Zip/x86-64/7zz"
+    SEVENZIP_SHA256="F94066E93F9A807547A3BFF1021B3EC79D5EA4F57DFEAD018E9698182AD283B5"
     ;;
   aarch64|arm64)
     SEVENZIP="$SCRIPT_DIR/Tools/7-Zip/arm64/7zz"
+    SEVENZIP_SHA256="798BF71D3E2C33AE098C32965B9868E1B4AE8BFAEEBA9BED06D9EABCEFFCD1A4"
     ;;
   *)
     echo "[Error] Unsupported Processor Architecture: $ARCH" >&2
@@ -586,6 +617,24 @@ if [ -z "$RAM_MB" ] || [ "$RAM_MB" -eq 0 ]; then
 fi
 RAM_GB=$(awk -v mb="$RAM_MB" 'BEGIN {printf "%.1f", mb / 1024}')
 echo "[Info]  Total Physical Memory Size: $RAM_GB GB"
+
+# Verify File Integrity (7-Zip)
+if [ -f "$SEVENZIP" ]; then
+  HASH=$(sha256sum "$SEVENZIP" | awk '{print toupper($1)}')
+  if [ "$HASH" = "$SEVENZIP_SHA256" ]; then
+    echo "[Info]  File Integrity (7-Zip): OK"
+  else
+    echo "${RED}[ALERT] File Integrity (7-Zip): FAILURE${RESET}" 1>&2
+    echo "" 1>&2
+    exit 1
+  fi
+fi
+
+# Check if the binary can be executed (7-Zip)
+if [ -f "$SEVENZIP" ] && [ ! -x "$SEVENZIP" ]; then
+  chmod +x "$SEVENZIP" 2>/dev/null
+  [ -x "$SEVENZIP" ] || { echo "[Error] $SEVENZIP is not executable." >&2; exit 1; }
+fi
 
 # Safety Guardrail (restrict volatile memory dumps to 256 GB or less)
 # Note: Prevents severe disk exhaustion, excessive memory smearing, OOM crashes and kernel panics on systems with more than 256 GB of memory.
@@ -783,7 +832,7 @@ mkdir -p "$MAPPING_DIR"
 
 # Collecting System.map (Static Symbol File)
 if [ -r "/boot/System.map-$KVER" ]; then
-	cp -p "/boot/System.map-$KVER" "$MAPPING_DIR/"
+	cp --preserve=timestamps "/boot/System.map-$KVER" "$MAPPING_DIR/"
 else
 	echo "[Warning] /boot/System.map-$KVER NOT found." 1>&2
 fi
@@ -813,8 +862,8 @@ cat /proc/version > "$MAPPING_DIR/version.txt"
 uname -a > "$MAPPING_DIR/uname.txt"
 
 # Kernel Config & Distribution
-[ -r "/boot/config-$KVER" ] && cp -p "/boot/config-$KVER" "$MAPPING_DIR/"
-[ -r /etc/os-release ] && cp -p /etc/os-release "$MAPPING_DIR/os-release.txt"
+[ -r "/boot/config-$KVER" ] && cp --preserve=timestamps "/boot/config-$KVER" "$MAPPING_DIR/"
+[ -r /etc/os-release ] && cp --preserve=timestamps /etc/os-release "$MAPPING_DIR/os-release.txt"
 
 # Collecting Kernel Image (compressed, extract offline w/ extract-vmlinux)
 # https://github.com/torvalds/linux/blob/master/scripts/extract-vmlinux
@@ -823,15 +872,15 @@ KERNEL_DIR="$OUTPUT_DIR/Memory/Kernel-Image"
 echo "[Info]  Collecting Kernel Image ..."
 mkdir -p "$KERNEL_DIR"
 if [ -r "/boot/vmlinuz-$KVER" ]; then
-  cp -p "/boot/vmlinuz-$KVER" "$KERNEL_DIR/"
+  cp --preserve=timestamps "/boot/vmlinuz-$KVER" "$KERNEL_DIR/"
 else
   # Fallback: Boot image from kernel command line (set by GRUB)
   BOOT_IMAGE=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^BOOT_IMAGE=//p')
   BOOT_IMAGE="${BOOT_IMAGE#\(*\)}" # strip GRUB device prefix, e.g. (hd0,gpt2)
   if [ -n "$BOOT_IMAGE" ] && [ -r "$BOOT_IMAGE" ]; then
-    cp -p "$BOOT_IMAGE" "$KERNEL_DIR/"
+    cp --preserve=timestamps "$BOOT_IMAGE" "$KERNEL_DIR/"
   elif [ -n "$BOOT_IMAGE" ] && [ -r "/boot$BOOT_IMAGE" ]; then
-    cp -p "/boot$BOOT_IMAGE" "$KERNEL_DIR/"
+    cp --preserve=timestamps "/boot$BOOT_IMAGE" "$KERNEL_DIR/"
   else
     echo "[Error] Kernel image NOT found." 1>&2
   fi
@@ -847,7 +896,7 @@ fi
 # Debug Kernel (vmlinux w/ DWARF) - only if debug symbols are installed
 for DBG in "/usr/lib/debug/boot/vmlinux-$KVER" "/usr/lib/debug/lib/modules/$KVER/vmlinux"; do
   if [ -r "$DBG" ]; then
-    cp -p "$DBG" "$KERNEL_DIR/vmlinux-$KVER-dbg"
+    cp --preserve=timestamps "$DBG" "$KERNEL_DIR/vmlinux-$KVER-dbg"
     echo "[Info]  Debug kernel found: $DBG"
     break
   fi
@@ -859,6 +908,7 @@ if [ -f "$SEVENZIP" ]; then
   echo "[Info]  Preparing Secure Archive Container [time-consuming-task] ... "
   if "$SEVENZIP" a -t7z -mx0 -mhe=on -p"$ARCHIVE_PASSWORD" "$OUTPUT_DIR.7z" "$OUTPUT_DIR" > /dev/null 2>&1 \
      && "$SEVENZIP" t -p"$ARCHIVE_PASSWORD" "$OUTPUT_DIR.7z" > /dev/null 2>&1; then
+    echo "[Info]  Archive Container: $(basename "$OUTPUT_DIR.7z")"
 
     # Archive File Size
     BYTES=$(stat -c %s "$OUTPUT_DIR.7z")
@@ -926,11 +976,13 @@ case "$ARCH" in
     DUMPIT="$SCRIPT_DIR/Tools/DumpIt/dumpitforlinux-x86_64"
     DUMPIT_SHA256="EEF3F1289784DC37F3ED268263A51C11A33EEC9B7158063215D0BABC44F9D3C5"
     SEVENZIP="$SCRIPT_DIR/Tools/7-Zip/x86-64/7zz"
+    SEVENZIP_SHA256="F94066E93F9A807547A3BFF1021B3EC79D5EA4F57DFEAD018E9698182AD283B5"
     ;;
   aarch64|arm64)
     DUMPIT="$SCRIPT_DIR/Tools/DumpIt/dumpitforlinux-aarch64"
     DUMPIT_SHA256="1A3795D5D9A84B43DC08031D061896DBA88D23BC5E8ECDF3070A743E0269BAB2"
     SEVENZIP="$SCRIPT_DIR/Tools/7-Zip/arm64/7zz"
+    SEVENZIP_SHA256="798BF71D3E2C33AE098C32965B9868E1B4AE8BFAEEBA9BED06D9EABCEFFCD1A4"
     ;;
   *)
     echo "[Error] Unsupported Processor Architecture: $ARCH" >&2
@@ -976,7 +1028,26 @@ fi
 
 # Check if the binary can be executed (DumpIt)
 if [ ! -x "$DUMPIT" ]; then
-  chmod +x "$DUMPIT" 2>/dev/null || { echo "[Error] $DUMPIT is not executable." >&2; exit 1; }
+  chmod +x "$DUMPIT" 2>/dev/null
+  [ -x "$DUMPIT" ] || { echo "[Error] $DUMPIT is not executable." >&2; exit 1; }
+fi
+
+# Verify File Integrity (7-Zip)
+if [ -f "$SEVENZIP" ]; then
+  HASH=$(sha256sum "$SEVENZIP" | awk '{print toupper($1)}')
+  if [ "$HASH" = "$SEVENZIP_SHA256" ]; then
+    echo "[Info]  File Integrity (7-Zip): OK"
+  else
+    echo "${RED}[ALERT] File Integrity (7-Zip): FAILURE${RESET}" 1>&2
+    echo "" 1>&2
+    exit 1
+  fi
+fi
+
+# Check if the binary can be executed (7-Zip)
+if [ -f "$SEVENZIP" ] && [ ! -x "$SEVENZIP" ]; then
+  chmod +x "$SEVENZIP" 2>/dev/null
+  [ -x "$SEVENZIP" ] || { echo "[Error] $SEVENZIP is not executable." >&2; exit 1; }
 fi
 
 # Safety Guardrail (restrict volatile memory dumps to 256 GB or less)
@@ -1122,7 +1193,7 @@ mkdir -p "$MAPPING_DIR"
 
 # Collecting System.map (Static Symbol File)
 if [ -r "/boot/System.map-$KVER" ]; then
-  cp -p "/boot/System.map-$KVER" "$MAPPING_DIR/"
+  cp --preserve=timestamps "/boot/System.map-$KVER" "$MAPPING_DIR/"
 else
   echo "[Warning] /boot/System.map-$KVER NOT found." 1>&2
 fi
@@ -1152,8 +1223,8 @@ cat /proc/version > "$MAPPING_DIR/version.txt"
 uname -a > "$MAPPING_DIR/uname.txt"
 
 # Kernel Config & Distribution
-[ -r "/boot/config-$KVER" ] && cp -p "/boot/config-$KVER" "$MAPPING_DIR/"
-[ -r /etc/os-release ] && cp -p /etc/os-release "$MAPPING_DIR/os-release.txt"
+[ -r "/boot/config-$KVER" ] && cp --preserve=timestamps "/boot/config-$KVER" "$MAPPING_DIR/"
+[ -r /etc/os-release ] && cp --preserve=timestamps /etc/os-release "$MAPPING_DIR/os-release.txt"
 
 # Collecting Kernel Image (compressed, extract offline w/ extract-vmlinux)
 # https://github.com/torvalds/linux/blob/master/scripts/extract-vmlinux
@@ -1162,15 +1233,15 @@ KERNEL_DIR="$OUTPUT_DIR/Memory/Kernel-Image"
 echo "[Info]  Collecting Kernel Image ..."
 mkdir -p "$KERNEL_DIR"
 if [ -r "/boot/vmlinuz-$KVER" ]; then
-  cp -p "/boot/vmlinuz-$KVER" "$KERNEL_DIR/"
+  cp --preserve=timestamps "/boot/vmlinuz-$KVER" "$KERNEL_DIR/"
 else
   # Fallback: Boot image from kernel command line (set by GRUB)
   BOOT_IMAGE=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^BOOT_IMAGE=//p')
   BOOT_IMAGE="${BOOT_IMAGE#\(*\)}" # strip GRUB device prefix, e.g. (hd0,gpt2)
   if [ -n "$BOOT_IMAGE" ] && [ -r "$BOOT_IMAGE" ]; then
-    cp -p "$BOOT_IMAGE" "$KERNEL_DIR/"
+    cp --preserve=timestamps "$BOOT_IMAGE" "$KERNEL_DIR/"
   elif [ -n "$BOOT_IMAGE" ] && [ -r "/boot$BOOT_IMAGE" ]; then
-    cp -p "/boot$BOOT_IMAGE" "$KERNEL_DIR/"
+    cp --preserve=timestamps "/boot$BOOT_IMAGE" "$KERNEL_DIR/"
   else
     echo "[Error] Kernel image NOT found." 1>&2
   fi
@@ -1186,7 +1257,7 @@ fi
 # Debug Kernel (vmlinux w/ DWARF) - only if debug symbols are installed
 for DBG in "/usr/lib/debug/boot/vmlinux-$KVER" "/usr/lib/debug/lib/modules/$KVER/vmlinux"; do
   if [ -r "$DBG" ]; then
-    cp -p "$DBG" "$KERNEL_DIR/vmlinux-$KVER-dbg"
+    cp --preserve=timestamps "$DBG" "$KERNEL_DIR/vmlinux-$KVER-dbg"
     echo "[Info]  Debug Kernel found: $DBG"
     break
   fi

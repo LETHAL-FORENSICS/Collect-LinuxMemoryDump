@@ -15,7 +15,7 @@ Collect-LinuxMemoryDump.sh is a Shell script utilized to collect a Memory Snapsh
 * /proc/kcore Availability Check (DumpIt)
 * Safety Guardrail (memory dumps restricted to 256 GB or less)
 * Disk Space Check before acquisition (Physical Memory + 12.5% Safety Margin)
-* File Integrity Check of the AVML and DumpIt binaries (SHA256)
+* File Integrity Check of the AVML, DumpIt and 7-Zip binaries (SHA256)
 * MD5 Hash Calculation of the memory snapshot (LiME: in-kernel during acquisition, AVML/DumpIt: md5sum)
 * Password-protected 7-Zip archive of the memory snapshot incl. MD5 hash (AES-256, encrypted file names)
 * Archive Verification before cleaning up (no data loss if archiving fails)
@@ -117,8 +117,8 @@ The timestamp is in UTC (`YYYY-MM-DDThhmmss`).
 ## Third-Party Tools
 | Tool | Version | License |
 |---|---|---|
-| [7-Zip](https://www.7-zip.org/) | 26.03 | GNU LGPL + BSD 3-clause + unRAR restriction |
-| [AVML](https://github.com/microsoft/avml) | 0.20.0 | MIT |
+| [7-Zip](https://www.7-zip.org/) | 26.06 | GNU LGPL + BSD 3-clause + unRAR restriction |
+| [AVML](https://github.com/microsoft/avml) | 0.21.0 | MIT |
 | [LiME](https://github.com/jtsylve/LiME) | 1.12.0 | GPL-2.0-only |
 | [MAGNET DumpIt for Linux](https://github.com/MagnetForensics/dumpit-linux) | 0.1.0 | Apache-2.0 |
 

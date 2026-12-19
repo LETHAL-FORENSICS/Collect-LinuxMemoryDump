@@ -2,6 +2,19 @@
 
 All notable changes to Collect-LinuxMemoryDump will be documented in this file.
 
+## [1.0.1] - 2026-12-19
+
+### Added
+- File Integrity Check of the 7-Zip binaries (SHA256)
+
+### Fixed
+- 7-Zip: Permission denied (missing execute permission)
+- Ownership errors when copying files to exFAT drives
+
+### Updated
+- 7-Zip v26.06
+- AVML v0.21.0
+
 ## [1.0.0] - 2026-10-12
 
 Initial Release
